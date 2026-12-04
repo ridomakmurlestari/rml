@@ -533,3 +533,181 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
 
 .filters{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
 .filters #search,.filters #outsideAreaOrderBtn{grid-column:1/-1}
+
+
+/* RML Android/mobile polish — Pengaturan Admin */
+@media (max-width: 640px) {
+  /* Header: prevent action buttons from colliding with role/name */
+  .topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+    flex-wrap: nowrap !important;
+  }
+  .topbar > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  .topbar > div:first-child h2 {
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+    margin: 4px 0 0 !important;
+    overflow-wrap: anywhere;
+  }
+  .topbar-actions {
+    flex: 0 0 142px !important;
+    width: 142px !important;
+    max-width: 142px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    gap: 7px !important;
+  }
+  .topbar-actions button {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow-wrap: normal !important;
+    text-align: center !important;
+  }
+  .topbar-actions .finish-task-btn {
+    min-height: 48px !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
+  .topbar-actions .logout-btn {
+    min-height: 38px !important;
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+  }
+
+  /* Admin page heading: title/description first, reset action below */
+  #assignmentView > .title-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    margin-bottom: 16px !important;
+  }
+  #assignmentView > .title-row > div {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #assignmentView > .title-row h3 {
+    font-size: 21px !important;
+    line-height: 1.25 !important;
+    margin: 0 0 7px !important;
+  }
+  #assignmentView > .title-row p {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+    max-width: 34ch;
+  }
+  #assignmentView > .title-row > button {
+    align-self: flex-start !important;
+    width: auto !important;
+    min-height: 40px !important;
+    padding: 9px 14px !important;
+  }
+
+  /* Master product: remove the oversized side-by-side layout */
+  #assignmentView > .settings-master-product-card:not(.target-settings-entry) {
+    padding: 18px !important;
+    margin: 0 0 14px !important;
+    border-radius: 18px !important;
+  }
+  #assignmentView > .settings-master-product-card:not(.target-settings-entry) .inner-title {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  #assignmentView > .settings-master-product-card:not(.target-settings-entry) .inner-title > div {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #assignmentView > .settings-master-product-card:not(.target-settings-entry) .inner-title h3 {
+    font-size: 19px !important;
+    line-height: 1.3 !important;
+    margin: 0 0 6px !important;
+  }
+  #assignmentView > .settings-master-product-card:not(.target-settings-entry) .inner-title p {
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+    max-width: 42ch;
+  }
+  #assignmentView > .settings-master-product-card:not(.target-settings-entry) .inner-title button {
+    align-self: stretch !important;
+    width: 100% !important;
+    min-height: 46px !important;
+    margin: 0 !important;
+    white-space: normal !important;
+  }
+
+  /* Keep the shortcut cards compact and aligned */
+  #assignmentView .target-settings-entry {
+    display: grid !important;
+    grid-template-columns: 48px minmax(0, 1fr) 18px !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 15px !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+  #assignmentView .target-settings-entry-icon {
+    width: 44px !important;
+    height: 44px !important;
+    display: grid !important;
+    place-items: center !important;
+    margin: 0 !important;
+    flex: none !important;
+  }
+  #assignmentView .target-settings-entry-text {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  #assignmentView .target-settings-entry-text strong {
+    font-size: 15px !important;
+    line-height: 1.3 !important;
+  }
+  #assignmentView .target-settings-entry-text small {
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #assignmentView .target-settings-entry-arrow {
+    justify-self: end !important;
+    font-size: 25px !important;
+  }
+}
+
+/* Header actions: refresh, finish task, logout */
+.topbar{justify-content:flex-end!important;min-height:64px!important;padding:10px 14px!important}
+.topbar-actions{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-end!important;gap:7px!important;width:100%!important;
+}
+.topbar-actions button{
+ flex:1 1 0!important;min-width:0!important;max-width:none!important;
+ min-height:42px!important;padding:8px 7px!important;font-size:12px!important;
+ line-height:1.2!important;white-space:normal!important;text-align:center!important;
+}
+.topbar-actions .refresh-header-btn{background:#f2f7f7!important;color:#24665e!important;border:1px solid #dceae7!important}
+.topbar-actions .finish-task-btn{background:#e8f5f2!important;color:#176b60!important}
+.topbar-actions .logout-btn{background:#f2f4f7!important;color:#354052!important}
+@media(min-width:641px){
+ .topbar-actions{width:auto!important;max-width:470px!important}
+ .topbar-actions button{flex:0 1 auto!important;padding:9px 14px!important;font-size:13px!important}
+}
