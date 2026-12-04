@@ -1090,7 +1090,7 @@ function openOutsideAreaOrder(){
  searchWrap?.classList.toggle("hidden",!supervisor);
  outsideOrderArea.innerHTML=areas.map(a=>`<option>${esc(a)}</option>`).join("");
  const search=document.getElementById("outsideOrderSearch");if(search)search.value="";
- fillOutsideOrderCustomers();outsideOrderNote.value="• ";enableOrderBulletInput(outsideOrderNote,true);
+ fillOutsideOrderCustomers();renderOrderRows("outsideOrderRows",[{name:"",qty:""}],"outside");outsideOrderNote.value="";
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function fillOutsideOrderCustomers(){
@@ -1100,7 +1100,8 @@ function fillOutsideOrderCustomers(){
  outsideOrderCustomer.innerHTML=rows.map(c=>`<option value="${c.no}">${esc(c.code||"-")} • ${esc(c.name)} • ${esc(c.area||"-")}</option>`).join("");
 }
 function closeOutsideAreaOrder(){isSupervisorUser()?showDashboard():showCustomers()}
-async function saveOutsideAreaOrder(){const c=customers().find(x=>String(x.no)===String(outsideOrderCustomer.value)),note=normalizeOrderNote(outsideOrderNote.value);if(!c)return toast("Pilih pelanggan");if(!note)return toast("Orderan wajib diisi");const now=new Date().toISOString();await saveVisitOffline({id:`OUT-${Date.now()}-${c.no}`,customerNo:c.no,code:c.code||"",name:c.name||"",area:c.area,salesEmail:currentUser.email,salesName:currentUser.name,checkInAt:now,checkOutAt:now,durationMinutes:0,status:"Ada Order",note,visitState:"completed",createdAt:now,syncStatus:"pending",completionType:"outside-area-order",visitType:"Order Luar Area"});await refreshVisitCache();toast("Order luar area berhasil disimpan");isSupervisorUser()?showDashboard():showCustomers()}
+function addOutsideAreaOrderRow(){const box=document.getElementById("outsideOrderRows");if(box){const rows=collectVisitOrderRows("outsideOrderRows");rows.push({name:"",qty:""});renderOrderRows("outsideOrderRows",rows,"outside");}}
+async function saveOutsideAreaOrder(){const c=customers().find(x=>String(x.no)===String(outsideOrderCustomer.value)),note=serializeVisitOrderRows("outsideOrderRows");if(!c)return toast("Pilih pelanggan");if(!note)return toast("Isi nama barang dan jumlah PCS untuk setiap barang.");const now=new Date().toISOString();await saveVisitOffline({id:`OUT-${Date.now()}-${c.no}`,customerNo:c.no,code:c.code||"",name:c.name||"",area:c.area,salesEmail:currentUser.email,salesName:currentUser.name,checkInAt:now,checkOutAt:now,durationMinutes:0,status:"Ada Order",note,deliveryItems:orderLines(note).map(text=>({text,delivered:false})),visitState:"completed",createdAt:now,syncStatus:"pending",completionType:"outside-area-order",visitType:"Order Luar Area"});await refreshVisitCache();toast("Order luar area berhasil disimpan");isSupervisorUser()?showDashboard():showCustomers()}
 
 
 function openDB(){

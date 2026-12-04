@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0F766E">
 <title>RML Sales Visit</title>
-<link rel="stylesheet" href="style-v1-7-6.css?v=2.0.6-promo-note-fix2">
+<link rel="stylesheet" href="style-v1-7-6.css?v=2.0.7-order-grid">
 <link rel="stylesheet" href="rml-modern.css?v=1">
   <meta name="theme-color" content="#0F766E">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,6 +17,7 @@
 .visit-order-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.55fr) auto;gap:8px;align-items:center}
 .visit-order-row input{width:100%;min-width:0}
 .visit-order-row button{white-space:nowrap}
+.visit-order-row input[type="number"]{text-align:center}
 @media(max-width:520px){.visit-order-row{grid-template-columns:minmax(0,1fr) minmax(90px,.55fr) auto;gap:6px}.visit-order-row input{font-size:14px;padding:10px 8px}}
 </style>
 </head>
@@ -491,7 +492,9 @@
     <label>Pelanggan *</label>
     <select id="outsideOrderCustomer"></select>
     <label>Orderan *</label>
-    <textarea id="outsideOrderNote" rows="7" placeholder="Masukkan orderan pelanggan..."></textarea>
+    <div id="outsideOrderRows" class="visit-order-rows"></div>
+    <button id="addOutsideOrderRowBtn" class="secondary compact" type="button" onclick="addOutsideAreaOrderRow()">+ Tambah Barang</button>
+    <textarea id="outsideOrderNote" class="hidden" rows="7" aria-hidden="true" tabindex="-1"></textarea>
     <div class="page-actions">
       <button class="secondary" type="button" onclick="closeOutsideAreaOrder()">Batal</button>
       <button class="primary" type="button" onclick="saveOutsideAreaOrder()">Simpan Order</button>
@@ -858,7 +861,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="customers-v0-10-3.js"></script>
-<script src="app-v1-8-3.js?v=2.0.6-order-grid1"></script>
+<script src="app-v1-8-3.js?v=2.0.7-outside-order-grid"></script>
 <script src="dashboard-target-v1-8-63.js?v=2.0.4"></script>
 <script src="promo-v1-8-51.js?v=2.0.5-photo-full1"></script>
 <script src="admin-sales-v1-8-9.js?v=1.8.38"></script>
