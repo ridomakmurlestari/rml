@@ -692,22 +692,3 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
     font-size: 25px !important;
   }
 }
-
-/* Header actions: refresh, finish task, logout */
-.topbar{justify-content:flex-end!important;min-height:64px!important;padding:10px 14px!important}
-.topbar-actions{
- display:flex!important;flex-direction:row!important;align-items:center!important;
- justify-content:flex-end!important;gap:7px!important;width:100%!important;
-}
-.topbar-actions button{
- flex:1 1 0!important;min-width:0!important;max-width:none!important;
- min-height:42px!important;padding:8px 7px!important;font-size:12px!important;
- line-height:1.2!important;white-space:normal!important;text-align:center!important;
-}
-.topbar-actions .refresh-header-btn{background:#f2f7f7!important;color:#24665e!important;border:1px solid #dceae7!important}
-.topbar-actions .finish-task-btn{background:#e8f5f2!important;color:#176b60!important}
-.topbar-actions .logout-btn{background:#f2f4f7!important;color:#354052!important}
-@media(min-width:641px){
- .topbar-actions{width:auto!important;max-width:470px!important}
- .topbar-actions button{flex:0 1 auto!important;padding:9px 14px!important;font-size:13px!important}
-}
