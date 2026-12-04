@@ -1956,19 +1956,16 @@ function updateEditVisitFields(){
  const status=document.getElementById("editVisitStatus")?.value||"";
  const label=document.getElementById("editVisitNoteLabel");
  const input=document.getElementById("editVisitNoteInput");
+ const rows=document.getElementById("editVisitOrderRows");
+ const add=document.getElementById("addEditVisitOrderRowBtn");
  if(!label||!input)return;
  if(status==="Ada Order"){
-   label.textContent="Orderan *";
-   input.placeholder="Masukkan orderan pelanggan...";
-   enableOrderBulletInput(input,true);
- }else if(status==="Tidak Order"){
-   label.textContent="Alasan Tidak Order *";
-   input.placeholder="Tuliskan alasan tidak order...";
-   enableOrderBulletInput(input,false);
+   label.textContent="Orderan *";input.placeholder="";input.classList.add("hidden");
+   rows?.classList.remove("hidden");add?.classList.remove("hidden");
+   if(rows&&!rows.children.length)renderOrderRows("editVisitOrderRows",parseVisitOrderRows(input.value),"edit");
  }else{
-   label.textContent="Catatan Tidak Bertemu *";
-   input.placeholder="Tuliskan catatan tidak bertemu...";
-   enableOrderBulletInput(input,false);
+   label.textContent="Alasan Tidak Order *";input.placeholder="Tuliskan alasan tidak order...";
+   input.classList.remove("hidden");rows?.classList.add("hidden");add?.classList.add("hidden");
  }
 }
 function formatAuditHistory(audit){
@@ -2047,6 +2044,7 @@ async function openEditVisitModal(visitId){
  document.getElementById("editVisitOutletMeta").textContent=`${visit.code||"TANPA KODE"} • ${visit.name||"-"} • ${visit.salesName||getSalesName(visit.salesEmail)}`;
  document.getElementById("editVisitStatus").value=visit.status||"Ada Order";
  document.getElementById("editVisitNoteInput").value=visit.status==="Ada Order"?normalizeOrderNote(visit.note):visit.note||"";
+ const editRows=document.getElementById("editVisitOrderRows");if(editRows)editRows.innerHTML="";
  document.querySelectorAll('input[name="editVisitPaymentStatus"]').forEach(el=>el.checked=Boolean(visit.paymentStatus&&el.value===visit.paymentStatus));
  updateEditVisitFields();
  const audit=Array.isArray(visit.editHistory)?visit.editHistory:[];
@@ -2065,11 +2063,11 @@ async function saveEditedVisitNote(){
  const status=document.getElementById("editVisitStatus")?.value||"";
  const input=document.getElementById("editVisitNoteInput");
  const paymentStatus=document.querySelector('input[name="editVisitPaymentStatus"]:checked')?.value||"";
- if(!["Ada Order","Tidak Order","Tidak Bertemu"].includes(status))return toast("Pilih status kunjungan");
+ if(!["Ada Order","Tidak Order"].includes(status))return toast("Pilih status kunjungan");
  if(!paymentStatus)return toast("Pilih Bayar atau Tidak Bayar");
- const newNote=status==="Ada Order"?normalizeOrderNote(input.value):input.value.trim();
+ const newNote=status==="Ada Order"?serializeVisitOrderRows("editVisitOrderRows"):input.value.trim();
  const label=getVisitDetailFieldLabel(status);
- if(!newNote){toast(`${label} wajib diisi.`);input.focus();return;}
+ if(!newNote){toast(status==="Ada Order"?"Isi nama barang dan jumlah PCS untuk setiap baris.":`${label} wajib diisi.`);(status==="Ada Order"?document.querySelector("#editVisitOrderRows input"):input)?.focus();return;}
  if(status===visit.status&&newNote===String(visit.note||"").trim()&&paymentStatus===(visit.paymentStatus||"")){toast("Tidak ada perubahan yang disimpan");return;}
  const editedAt=new Date().toISOString();
  const change={oldStatus:visit.status||"",newStatus:status,oldNote:visit.note||"",newNote,oldPaymentStatus:visit.paymentStatus||"",newPaymentStatus:paymentStatus,editedAt,editedByEmail:currentUser.email,editedByName:currentUser.name,editorRole:currentUser.role};
@@ -2895,43 +2893,61 @@ function showCheckOutPanel(active){
  updateVisitNoteField();
  restoreVisitDraft(active);
 }
+
+function parseVisitOrderRows(value){
+ const lines=String(value||"").split(/\r?\n/).map(x=>x.replace(/^\s*[•*-]\s*/,"").trim()).filter(Boolean);
+ return lines.map(line=>{
+   const m=line.match(/^(.*?)\s*(?:\||—|:)\s*(\d+(?:[.,]\d+)?)\s*(?:pcs|pc|buah|unit)?$/i);
+   return m?{name:m[1].trim(),qty:m[2].replace(",",".")}:{name:line,qty:""};
+ });
+}
+function renderOrderRows(containerId,rows,mode){
+ const box=document.getElementById(containerId);if(!box)return;
+ box.innerHTML="";
+ (rows&&rows.length?rows:[{name:"",qty:""}]).forEach(row=>{
+  const item=document.createElement("div");item.className="visit-order-row";
+  const name=document.createElement("input");name.type="text";name.placeholder="Nama Barang";name.value=row.name||"";name.setAttribute("aria-label","Nama Barang");
+  const qty=document.createElement("input");qty.type="number";qty.min="1";qty.step="1";qty.inputMode="numeric";qty.placeholder="Jumlah PCS";qty.value=row.qty||"";qty.setAttribute("aria-label","Jumlah PCS");
+  const del=document.createElement("button");del.type="button";del.className="secondary compact";del.textContent="×";del.title="Hapus barang";
+  del.addEventListener("click",()=>{item.remove();if(!box.children.length)renderOrderRows(containerId,[{name:"",qty:""}],mode);});
+  item.append(name,qty,del);box.appendChild(item);
+ });
+}
+function addVisitOrderRow(){const box=document.getElementById("visitOrderRows");if(box){const rows=collectVisitOrderRows("visitOrderRows");rows.push({name:"",qty:""});renderOrderRows("visitOrderRows",rows,"visit");}}
+function addEditVisitOrderRow(){const box=document.getElementById("editVisitOrderRows");if(box){const rows=collectVisitOrderRows("editVisitOrderRows");rows.push({name:"",qty:""});renderOrderRows("editVisitOrderRows",rows,"edit");}}
+function collectVisitOrderRows(containerId){
+ const box=document.getElementById(containerId);if(!box)return [];
+ return [...box.querySelectorAll(".visit-order-row")].map(row=>({name:row.querySelector('input[type="text"]')?.value.trim()||"",qty:row.querySelector('input[type="number"]')?.value.trim()||""})).filter(x=>x.name||x.qty);
+}
+function serializeVisitOrderRows(containerId){
+ const rows=collectVisitOrderRows(containerId);
+ if(!rows.length||rows.some(x=>!x.name||!x.qty||Number(x.qty)<=0))return "";
+ return rows.map(x=>`• ${x.name} | ${x.qty} PCS`).join("\n");
+}
+
 function updateVisitNoteField(){
  const status=document.getElementById("visitStatus").value;
  const container=document.getElementById("visitNoteContainer");
  const label=document.getElementById("visitNoteLabel");
  const note=document.getElementById("visitNote");
-
+ const rows=document.getElementById("visitOrderRows");
+ const add=document.getElementById("addVisitOrderRowBtn");
  if(!status){
-   container.classList.add("hidden");
-   label.textContent="Catatan *";
-   note.placeholder="Tuliskan catatan...";
-   note.value="";
-   enableOrderBulletInput(note,false);
-   return;
+   container.classList.add("hidden");label.textContent="Catatan *";note.placeholder="Tuliskan catatan...";note.value="";
+   rows?.classList.add("hidden");add?.classList.add("hidden");enableOrderBulletInput(note,false);return;
  }
-
  container.classList.remove("hidden");
  if(status==="Ada Order"){
-   label.textContent="Orderan *";
-   note.placeholder="Masukkan orderan pelanggan...";
-   note.rows=8;
-   note.classList.add("visit-order-textarea");
-   enableOrderBulletInput(note,true);
- }else if(status==="Tidak Order"){
-   note.rows=4;
-   note.classList.remove("visit-order-textarea");
-   label.textContent="Alasan Tidak Order *";
-   note.placeholder="Tuliskan alasan tidak order...";
+   label.textContent="Orderan *";note.placeholder="";note.rows=2;note.classList.remove("visit-order-textarea");
+   note.classList.add("hidden");rows?.classList.remove("hidden");add?.classList.remove("hidden");
+   if(rows&&!rows.children.length)renderOrderRows("visitOrderRows",parseVisitOrderRows(note.value),"visit");
    enableOrderBulletInput(note,false);
  }else{
-   note.rows=4;
-   note.classList.remove("visit-order-textarea");
-   label.textContent="Catatan *";
-   note.placeholder="Tuliskan catatan...";
-   enableOrderBulletInput(note,false);
+   note.classList.remove("hidden");rows?.classList.add("hidden");add?.classList.add("hidden");
+   note.rows=4;note.classList.remove("visit-order-textarea");
+   label.textContent="Alasan Tidak Order *";note.placeholder="Tuliskan alasan tidak order...";enableOrderBulletInput(note,false);
  }
 }
-
 function handleVisitPriceSearchToggle(details){
  if(!details?.open)return;
  renderVisitPriceSearch();
@@ -2957,7 +2973,8 @@ async function confirmCheckOut(){
  if(!status)return toast("Pilih status kunjungan outlet");
 
  const noteInput=document.getElementById("visitNote");
- const note=status==="Ada Order"?normalizeOrderNote(noteInput.value):noteInput.value.trim();
+ const orderRowsNote=status==="Ada Order"?serializeVisitOrderRows("visitOrderRows"):"";
+ const note=status==="Ada Order"?orderRowsNote:noteInput.value.trim();
  const paymentStatus=document.querySelector('input[name="visitPaymentStatus"]:checked')?.value||"";
  if(!paymentStatus)return toast("Pilih status pembayaran: Bayar atau Tidak Bayar");
  if(!note){
@@ -2966,8 +2983,8 @@ async function confirmCheckOut(){
      :status==="Tidak Order"
        ?"Alasan tidak order wajib diisi."
        :"Catatan wajib diisi.";
-   toast(message);
-   noteInput.focus();
+   toast(status==="Ada Order"?"Isi nama barang dan jumlah PCS untuk setiap barang.":message);
+   (status==="Ada Order"?document.querySelector("#visitOrderRows input"):noteInput)?.focus();
    return;
  }
 

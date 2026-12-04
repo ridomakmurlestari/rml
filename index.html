@@ -12,6 +12,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   
 <link rel="icon" type="image/png" href="app-icon.png">
+<style>
+.visit-order-rows{display:grid;gap:9px;margin:10px 0}
+.visit-order-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.55fr) auto;gap:8px;align-items:center}
+.visit-order-row input{width:100%;min-width:0}
+.visit-order-row button{white-space:nowrap}
+@media(max-width:520px){.visit-order-row{grid-template-columns:minmax(0,1fr) minmax(90px,.55fr) auto;gap:6px}.visit-order-row input{font-size:14px;padding:10px 8px}}
+</style>
 </head>
 <body>
 <div id="toast" class="toast"></div>
@@ -130,10 +137,12 @@
     <div class="edit-visit-modal-body">
       <label for="editVisitStatus">Status Kunjungan *</label>
       <select id="editVisitStatus" onchange="updateEditVisitFields()">
-        <option value="Ada Order">Ada Order</option><option value="Tidak Order">Tidak Order</option><option value="Tidak Bertemu">Tidak Bertemu</option>
+        <option value="Ada Order">Ada Order</option><option value="Tidak Order">Tidak Order</option>
       </select>
       <label id="editVisitNoteLabel" for="editVisitNoteInput">Catatan *</label>
       <textarea id="editVisitNoteInput" rows="6" placeholder="Masukkan catatan..." required></textarea>
+      <div id="editVisitOrderRows" class="visit-order-rows hidden"></div>
+      <button id="addEditVisitOrderRowBtn" class="secondary compact hidden" type="button" onclick="addEditVisitOrderRow()">+ Tambah Barang</button>
       <label>Status Pembayaran *</label>
       <div class="payment-status-options edit-payment-options">
         <label class="payment-status-option"><input type="radio" name="editVisitPaymentStatus" value="Bayar"><span>Bayar</span></label>
@@ -432,13 +441,15 @@
       <select id="visitStatus">
         <option value="">Pilih status kunjungan</option>
         <option value="Ada Order">Ada Order</option>
-        <option value="Tidak Bertemu">Tidak Bertemu</option>
+        
         <option value="Tidak Order">Tidak Order</option>
       </select>
 
       <div id="visitNoteContainer" class="hidden">
         <label id="visitNoteLabel" for="visitNote">Catatan *</label>
         <textarea id="visitNote" rows="4" placeholder="Tuliskan catatan..." required></textarea>
+        <div id="visitOrderRows" class="visit-order-rows hidden"></div>
+        <button id="addVisitOrderRowBtn" class="secondary compact hidden" type="button" onclick="addVisitOrderRow()">+ Tambah Barang</button>
       </div>
 
       <div class="payment-status-box">
@@ -496,7 +507,7 @@
     </div>
     <div class="warning-box">
       <strong>Semua outlet wajib memiliki status hari ini.</strong>
-      <span>Outlet yang belum dikunjungi akan dicatat sebagai <b>Tidak Bertemu</b> beserta alasannya.</span>
+      <span>Setiap outlet perlu memiliki catatan kunjungan atau alasan tidak order.</span>
     </div>
     <div id="unvisitedReasonList" class="unvisited-reason-list"></div>
     <div id="finishCompleteMessage" class="success-box hidden"><strong>✓ Semua outlet sudah selesai.</strong><span>Anda dapat mengakhiri pekerjaan hari ini.</span></div>
@@ -847,7 +858,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="customers-v0-10-3.js"></script>
-<script src="app-v1-8-3.js?v=2.0.5-photo-admin-syncfix1"></script>
+<script src="app-v1-8-3.js?v=2.0.6-order-grid1"></script>
 <script src="dashboard-target-v1-8-63.js?v=2.0.4"></script>
 <script src="promo-v1-8-51.js?v=2.0.5-photo-full1"></script>
 <script src="admin-sales-v1-8-9.js?v=1.8.38"></script>
