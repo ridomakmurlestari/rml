@@ -1,8 +1,8 @@
 {
   "enabled": true,
-  "latestVersion": "2.0.6",
-  "minimumVersion": "2.0.6",
-  "downloadUrl": "https://drive.google.com/file/d/1d8UbUk1Tn0vgwxzMPEfyKLwHUlASilMn/view?usp=drive_link",
+  "latestVersion": "2.0.7",
+  "minimumVersion": "2.0.7",
+  "downloadUrl": "https://drive.google.com/file/d/1DN7zR-xZPdiOPsOmmbxxb3cS2IGsd2IT/view?usp=drive_link",
   "title": "Pembaruan RML diperlukan",
   "message": "Versi aplikasi yang Anda gunakan sudah tidak didukung. Silakan perbarui RML untuk melanjutkan.",
   "allowOfflineUntilSynced": true
