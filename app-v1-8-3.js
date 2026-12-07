@@ -2908,8 +2908,8 @@ function showCheckOutPanel(active){
 function parseVisitOrderRows(value){
  const lines=String(value||"").split(/\r?\n/).map(x=>x.replace(/^\s*[•*-]\s*/,"").trim()).filter(Boolean);
  return lines.map(line=>{
-   const m=line.match(/^(.*?)\s*(?:\||—|:)\s*(\d+(?:[.,]\d+)?)\s*(?:pcs|pc|buah|unit)?$/i);
-   return m?{name:m[1].trim(),qty:m[2].replace(",",".")}:{name:line,qty:""};
+   const m=line.match(/^(.*?)\s*(?:\||—|:)\s*(.+)$/);
+   return m?{name:m[1].trim(),qty:m[2].trim()}:{name:line,qty:""};
  });
 }
 function renderOrderRows(containerId,rows,mode){
@@ -2917,8 +2917,8 @@ function renderOrderRows(containerId,rows,mode){
  box.innerHTML="";
  (rows&&rows.length?rows:[{name:"",qty:""}]).forEach(row=>{
   const item=document.createElement("div");item.className="visit-order-row";
-  const name=document.createElement("input");name.type="text";name.placeholder="Nama Barang";name.value=row.name||"";name.setAttribute("aria-label","Nama Barang");
-  const qty=document.createElement("input");qty.type="number";qty.min="1";qty.step="1";qty.inputMode="numeric";qty.placeholder="Jumlah PCS";qty.value=row.qty||"";qty.setAttribute("aria-label","Jumlah PCS");
+  const name=document.createElement("input");name.type="text";name.className="visit-order-name";name.placeholder="Nama Barang";name.value=row.name||"";name.setAttribute("aria-label","Nama Barang");
+  const qty=document.createElement("input");qty.type="text";qty.className="visit-order-qty";qty.autocomplete="off";qty.placeholder="Contoh: 1 PCS / 1 LSN";qty.value=row.qty||"";qty.setAttribute("aria-label","Jumlah PCS");
   const del=document.createElement("button");del.type="button";del.className="secondary compact";del.textContent="×";del.title="Hapus barang";
   del.addEventListener("click",()=>{item.remove();if(!box.children.length)renderOrderRows(containerId,[{name:"",qty:""}],mode);});
   item.append(name,qty,del);box.appendChild(item);
@@ -2928,12 +2928,12 @@ function addVisitOrderRow(){const box=document.getElementById("visitOrderRows");
 function addEditVisitOrderRow(){const box=document.getElementById("editVisitOrderRows");if(box){const rows=collectVisitOrderRows("editVisitOrderRows");rows.push({name:"",qty:""});renderOrderRows("editVisitOrderRows",rows,"edit");}}
 function collectVisitOrderRows(containerId){
  const box=document.getElementById(containerId);if(!box)return [];
- return [...box.querySelectorAll(".visit-order-row")].map(row=>({name:row.querySelector('input[type="text"]')?.value.trim()||"",qty:row.querySelector('input[type="number"]')?.value.trim()||""})).filter(x=>x.name||x.qty);
+ return [...box.querySelectorAll(".visit-order-row")].map(row=>({name:row.querySelector(".visit-order-name")?.value.trim()||"",qty:row.querySelector(".visit-order-qty")?.value.trim()||""})).filter(x=>x.name||x.qty);
 }
 function serializeVisitOrderRows(containerId){
  const rows=collectVisitOrderRows(containerId);
- if(!rows.length||rows.some(x=>!x.name||!x.qty||Number(x.qty)<=0))return "";
- return rows.map(x=>`• ${x.name} | ${x.qty} PCS`).join("\n");
+ if(!rows.length||rows.some(x=>!x.name||!x.qty))return "";
+ return rows.map(x=>`• ${x.name} | ${x.qty}`).join("\n");
 }
 
 function updateVisitNoteField(){
