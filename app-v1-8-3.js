@@ -824,8 +824,14 @@ const DEFAULT_USERS=[
 {email:"admin@rml.app",loginName:"admin",active:true,phone:"082284879722",name:"Admin",role:"admin",mustChangePassword:true,canSwitchAreaFreely:false}];
 function normalizeKnownUserRole(user){
  if(!user)return user;
- if(String(user.email||"").toLowerCase()==="septino@rml.app") return {...user,role:"supervisor",canSwitchAreaFreely:false};
- return user;
+ const normalized={...user,role:String(user.role||"").trim().toLowerCase()};
+ // Akun Septino tetap Supervisor sesuai aturan aplikasi yang sudah ada.
+ if(String(user.email||"").trim().toLowerCase()==="septino@rml.app") return {...normalized,role:"supervisor",canSwitchAreaFreely:false};
+ return normalized;
+}
+function isAdminRole(user=currentUser){
+ const role=String(user?.role||"").trim().toLowerCase();
+ return ["admin","administrator","superadmin","super_admin"].includes(role);
 }
 function loadUsers(){
  try{
@@ -1947,8 +1953,8 @@ function handleOrderBulletKeydown(event){
 }
 function canEditVisitNote(visit){
  if(!currentUser||!visit)return false;
- if(currentUser.role==="admin")return true;
- if(currentUser.role==="supervisor")return canSupervisorAccessCustomer(customers().find(c=>String(c.no)===String(visit.customerNo))||{area:visit.area},currentUser.email);
+ if(isAdminRole())return true;
+ if(String(currentUser.role||"").trim().toLowerCase()==="supervisor")return canSupervisorAccessCustomer(customers().find(c=>String(c.no)===String(visit.customerNo))||{area:visit.area},currentUser.email);
  if(currentUser.role!=="sales"||String(visit.salesEmail||"").toLowerCase()!==String(currentUser.email||"").toLowerCase())return false;
  const visitDate=String(visit.checkOutAt||visit.createdAt||"").slice(0,10);
  return visitDate===todayLocalKey();
@@ -1985,7 +1991,7 @@ function formatAuditHistory(audit){
  </details>`;
 }
 async function openVisitDetailModal(salesEmail,status){
- if(!currentUser||currentUser.role!=="admin")return;
+ if(!isAdminRole())return;
  await refreshVisitCache();
 
  currentVisitDetailSalesEmail=salesEmail||"";
@@ -2075,11 +2081,15 @@ async function saveEditedVisitNote(){
  const updated={...visit,status,note:newNote,paymentStatus,deliveryItems:status==="Ada Order"?orderLines(newNote).map(text=>{const old=(Array.isArray(visit.deliveryItems)?visit.deliveryItems:[]).find(x=>String(x.text||"").trim()===String(text).trim());return {text,delivered:Boolean(old?.delivered)};}):[],editHistory:[...(Array.isArray(visit.editHistory)?visit.editHistory:[]),change],lastEditedAt:editedAt,lastEditedBy:currentUser.email};
  const btn=document.getElementById("saveEditVisitButton");if(btn){btn.disabled=true;btn.textContent="Menyimpan...";}
  try{
-   await saveVisitOffline(updated);await refreshVisitCache();closeEditVisitModal();toast("Kunjungan berhasil diperbarui");
+   await saveVisitOffline(updated);
+   const synced=await syncPendingVisits({silent:true,autoRetry:true});
+   await refreshVisitCache();
+   closeEditVisitModal();
+   toast(synced?"Kunjungan berhasil diperbarui":"Perubahan tersimpan di perangkat, tetapi belum berhasil dikirim ke server. Periksa koneksi dan coba Refresh.");
    if(!document.getElementById("visitDetailModal").classList.contains("hidden"))await openVisitDetailModal(currentVisitDetailSalesEmail,currentVisitDetailStatus);
    if(!document.getElementById("historyView").classList.contains("hidden"))await renderHistory();
    if(!document.getElementById("dashboardView").classList.contains("hidden"))await refreshDashboard();
- }catch(e){console.error(e);toast("Gagal menyimpan perubahan");}
+ }catch(e){console.error("Edit kunjungan gagal:",e);toast(`Gagal menyimpan perubahan: ${e.message||"Periksa koneksi dan izin akun"}`);}
  finally{if(btn){btn.disabled=false;btn.textContent="Simpan Perubahan";}}
 }
 async function renderOutletVisitHistory(customerNo){
