@@ -90,3 +90,28 @@
   .target-percent{font-size:17px!important;}
   .target-progress-values{gap:8px!important;}
 }
+
+
+/* FIX 2026-12-07: show every outlet in expanded target lists.
+   The previous fixed max-height clipped long groups (e.g. 11 outlets). */
+.target-group-content:not(.collapsed),
+.target-category-content:not(.collapsed){
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+}
+.target-group-content.collapsed,
+.target-category-content.collapsed{
+  max-height:0!important;
+  overflow:hidden!important;
+}
+.target-outlet-category-card,
+.target-group-card{
+  height:auto!important;
+  max-height:none!important;
+}
+.target-outlet-category-list{
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
