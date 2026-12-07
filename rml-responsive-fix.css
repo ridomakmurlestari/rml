@@ -1,0 +1,46 @@
+/* RML Modern responsive layout repair — Target Sales + mobile browser scale */
+/* Keep the existing visual language; only prevent clipping/overlap. */
+.target-item-row{display:flex;align-items:flex-start;gap:14px;min-width:0}
+.target-item-main{flex:1 1 0;min-width:0}
+.target-item-actions{display:flex;flex:0 0 auto;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:100%}
+.target-item-actions button{min-width:64px;white-space:nowrap}
+.target-item-title,.target-item-desc,.target-item-foot,.target-progress-values{min-width:0;overflow-wrap:anywhere}
+.target-progress-values strong{overflow-wrap:anywhere;word-break:break-word}
+.target-outlet-category-row{grid-template-columns:minmax(0,1fr) minmax(120px,auto) minmax(120px,auto);min-width:0}
+.target-outlet-category-info,.target-outlet-category-value{min-width:0}
+.target-outlet-category-value small{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:900px){
+ .target-item-row{flex-wrap:wrap;gap:10px}
+ .target-item-main{flex:1 1 100%;width:100%}
+ .target-item-actions{width:100%;justify-content:flex-end;padding-top:2px}
+ .target-outlet-category-row{grid-template-columns:minmax(0,1fr) minmax(105px,auto);gap:8px 12px}
+ .target-outlet-category-row .target-outlet-reward-box{grid-column:1/-1}
+ .target-outlet-category-row .target-item-actions{grid-column:1/-1}
+}
+@media (max-width:640px){
+ /* Slightly denser browser layout so users do not need to zoom out after login. */
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body{font-size:14px}
+ .view{padding:12px 10px 88px!important}
+ .topbar{padding:9px 11px!important;gap:8px!important}
+ .title-row h3,.inner-title{font-size:18px!important}
+ .dashboard-card,.detail-card,.form-card,.settings-card{padding:13px!important}
+ .target-item-row{padding:13px 3px;gap:8px}
+ .target-item-title{font-size:15px;line-height:1.3}
+ .target-percent{font-size:18px}
+ .target-item-desc{font-size:11.5px;line-height:1.4}
+ .target-progress-values{gap:8px}
+ .target-progress-values small,.target-item-foot{font-size:11px}
+ .target-progress-values strong{font-size:13px}
+ .target-item-actions button{min-width:58px;padding:7px 9px!important;font-size:11.5px!important}
+ .target-outlet-category-list{padding:0 8px}
+ .target-outlet-category-row{grid-template-columns:minmax(0,1fr) auto;gap:7px 9px;padding:10px 0}
+ .target-outlet-category-info>strong{font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}
+ .target-outlet-category-info small{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+ .target-outlet-category-value strong{font-size:12px}
+ .target-outlet-category-value small{font-size:9.5px;max-width:42vw}
+ .target-outlet-category-row .target-item-actions{grid-column:1/-1}
+ .target-outlet-category-row .target-item-actions button{min-width:56px}
+ .target-tier-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .target-tier-table{min-width:430px}
+}
