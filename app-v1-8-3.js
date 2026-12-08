@@ -2924,6 +2924,24 @@ function renderOrderRows(containerId,rows,mode){
   const qty=document.createElement("input");qty.type="text";qty.className="visit-order-qty";qty.autocomplete="off";qty.placeholder="Contoh: 1 PCS / 1 LSN";qty.value=row.qty||"";qty.setAttribute("aria-label","Jumlah PCS");
   const del=document.createElement("button");del.type="button";del.className="secondary compact";del.textContent="×";del.title="Hapus barang";
   del.addEventListener("click",()=>{item.remove();if(!box.children.length)renderOrderRows(containerId,[{name:"",qty:""}],mode);});
+  // Enter pada nama barang memindahkan fokus ke kolom qty.
+  name.addEventListener("keydown",event=>{
+   if(event.key==="Enter"){
+    event.preventDefault();
+    qty.focus();
+   }
+  });
+  // Enter pada qty menambahkan baris barang baru untuk semua form order.
+  qty.addEventListener("keydown",event=>{
+   if(event.key==="Enter"){
+    event.preventDefault();
+    const currentRows=collectVisitOrderRows(containerId);
+    currentRows.push({name:"",qty:""});
+    renderOrderRows(containerId,currentRows,mode);
+    const nextRow=box.lastElementChild;
+    nextRow?.querySelector(".visit-order-name")?.focus();
+   }
+  });
   item.append(name,qty,del);box.appendChild(item);
  });
 }
