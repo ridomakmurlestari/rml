@@ -2896,6 +2896,9 @@ function showCheckOutPanel(active){
  document.getElementById("activeCheckInPhoto").src=active.checkInPhoto;
  document.getElementById("visitStatus").value="";
  document.getElementById("visitNote").value="";
+ // Setiap Check In baru wajib memulai daftar order kosong, tidak mewarisi baris outlet sebelumnya.
+ const freshOrderRows=document.getElementById("visitOrderRows");
+ if(freshOrderRows)freshOrderRows.innerHTML="";
  document.querySelectorAll('input[name="visitPaymentStatus"]').forEach(el=>el.checked=false);
  renderPendingDeliveryReminder(active.customerNo);
  const priceCard=document.getElementById("visitPriceSearchCard");if(priceCard)priceCard.open=false;
