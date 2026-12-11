@@ -1320,6 +1320,7 @@ function collectVisitDraft(active=getActiveVisit()){
   status:document.getElementById("visitStatus")?.value||"",
   note:document.getElementById("visitNote")?.value||"",
   paymentStatus:document.querySelector('input[name="visitPaymentStatus"]:checked')?.value||"",
+  orderRows:collectVisitOrderRows("visitOrderRows"),
   updatedAt:new Date().toISOString()
  };
 }
@@ -1344,6 +1345,9 @@ function restoreVisitDraft(active){
  if(statusEl)statusEl.value=draft.status||"";
  updateVisitNoteField();
  if(noteEl)noteEl.value=draft.note||"";
+ if(statusEl?.value==="Ada Order"&&Array.isArray(draft.orderRows)){
+  renderOrderRows("visitOrderRows",draft.orderRows,"visit");
+ }
  document.querySelectorAll('input[name="visitPaymentStatus"]').forEach(el=>{
   el.checked=Boolean(draft.paymentStatus&&el.value===draft.paymentStatus);
  });
@@ -1360,6 +1364,15 @@ function initializeVisitDraftAutosave(){
   note.addEventListener("input",()=>scheduleVisitDraftSave());
   note.addEventListener("change",()=>scheduleVisitDraftSave(0));
   note.dataset.draftHandler="1";
+ }
+ const orderRows=document.getElementById("visitOrderRows");
+ if(orderRows&&!orderRows.dataset.draftHandler){
+  orderRows.addEventListener("input",()=>scheduleVisitDraftSave());
+  orderRows.addEventListener("change",()=>scheduleVisitDraftSave(0));
+  orderRows.addEventListener("click",event=>{
+   if(event.target.closest("button"))scheduleVisitDraftSave(0);
+  });
+  orderRows.dataset.draftHandler="1";
  }
  document.querySelectorAll('input[name="visitPaymentStatus"]').forEach(el=>{
   if(!el.dataset.draftHandler){el.addEventListener("change",()=>scheduleVisitDraftSave(0));el.dataset.draftHandler="1";}
