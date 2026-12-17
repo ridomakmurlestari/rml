@@ -1,11 +1,12 @@
 /* RML Force Update Gate - staged rollout
  * Legacy WebView detection: standard Android WebView UA contains '; wv)'.
- * New APK should append ' RMLApp/2.0.6' to WebView userAgentString.
- * Gate is intentionally controlled by rml-update-policy.json and fails open if policy cannot be fetched.
+ * New APK appends its RMLApp/version token to WebView userAgentString.
+ * Policy is fetched live from the GitHub main branch so administrators can change
+ * minimumVersion/downloadUrl without rebuilding the APK. Fails open if unreachable.
  */
 (()=>{
  'use strict';
- const POLICY_URL='./rml-update-policy.json?ts='+Date.now();
+ const POLICY_URL='https://raw.githubusercontent.com/ridomakmurlestari/rml/main/rml-update-policy.json?ts='+Date.now();
  const LEGACY_WV=/;\s*wv\)/i.test(navigator.userAgent||'');
  const NEW_APP=/RMLApp\/(\d+(?:\.\d+){1,3})/i.exec(navigator.userAgent||'');
  const isAndroidWebView=/Android/i.test(navigator.userAgent||'') && LEGACY_WV;
